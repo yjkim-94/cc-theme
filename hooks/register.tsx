@@ -40,13 +40,14 @@ function look(id: string): ThemeSetArgs {
 
 type Engine = Parameters<Hook<'session.start'>>[0]
 
-async function apply($: Engine, id: string | undefined): Promise<string | undefined> {
-  if (id === undefined) return undefined
+// error: the theme was refused. waiting: it is set, but no app attached to this session draws themes yet (the engine keeps it and draws when one attaches).
+async function apply($: Engine, id: string | undefined): Promise<{ error?: string; waiting?: string }> {
+  if (id === undefined) return {}
   try {
     const set = await $.theme.set(look(id))
-    return set.isDrawn ? undefined : set.reason
+    return set.isDrawn ? {} : { waiting: set.reason }
   } catch (error) {
-    return String(error)
+    return { error: String(error) }
   }
 }
 
@@ -78,9 +79,10 @@ export const register: Register = (on) => {
       return { text: 'theme off', isTextDisplayOnly: true }
     }
     if (!Object.hasOwn(THEMES, arg)) return { text: `unknown theme "${arg}". ${list(current)}`, isTextDisplayOnly: true }
-    const problem = await apply($, arg)
-    if (problem) return { text: `could not apply ${arg}: ${problem}`, isTextDisplayOnly: true }
+    const result = await apply($, arg)
+    if (result.error) return { text: `could not apply ${arg}: ${result.error}`, isTextDisplayOnly: true }
     await $.store.set(STORE_KEY, arg)
+    if (result.waiting) return { text: `theme set to ${arg}, but this app does not draw themes (${result.waiting}). It shows in the Claude desktop app's Code tab.`, isTextDisplayOnly: true }
     return { text: `theme changed to ${arg}`, isTextDisplayOnly: true }
   })
 
