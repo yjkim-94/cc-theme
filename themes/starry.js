@@ -6,14 +6,15 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
 // 8 twinkle groups (one animated element each, own period and delay); per-star brightness stays static opacity.
 const star = (x, y) => {
   const r = rnd() < 0.12 ? 1 : 0.42 + rnd() * 0.45
-  return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}" opacity="${(0.4 + rnd() * 0.5).toFixed(2)}"/>`
+  return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(2)}" fill-opacity="${(0.4 + rnd() * 0.5).toFixed(2)}"/>`
 }
 const PERIODS = [3.1, 4.3, 5.2, 6.1, 7, 7.7, 3.7, 4.8]
 const groups = PERIODS.map(() => [])
 for (let i = 0; i < 220; i++) groups[i % 8].push(i < 90 ? star(rnd() * 360, rnd() * 640) : star((rnd() < 0.5 ? 0 : 290) + rnd() * 70, rnd() * 640))
 // the brightest stars: soft halo (baked radial gradient) + a bigger core; sp = diffraction spikes (4 of them), cool = blue-white, else warm
-const spikes = (len) => `<path d="M${-len} 0L0 -0.55L${len} 0L0 0.55ZM0 ${-len}L0.55 0L0 ${len}L-0.55 0Z" fill="url(#sp)"/>`
-const bright = (x, y, r, cool, sp, i) => groups[i % 8].push(`<g transform="translate(${x} ${y})"><circle r="${(r * 5).toFixed(1)}" fill="url(#${cool ? 'hc' : 'hw'})" opacity="0.55"/>${sp ? spikes(sp) : ''}<circle r="${r}" class="${cool ? 'bc' : 'bw'}"/></g>`)
+const spikes = (x, y, len) => `<path d="M${x - len} ${y}L${x} ${+(y - 0.55).toFixed(2)}L${x + len} ${y}L${x} ${+(y + 0.55).toFixed(2)}ZM${x} ${y - len}L${+(x + 0.55).toFixed(2)} ${y}L${x} ${y + len}L${+(x - 0.55).toFixed(2)} ${y}Z" fill="url(#sp)"/>`
+// no nested group/opacity inside a twinkle group (absolute coordinates, fill-opacity): the compositor then needs no offscreen surface per frame for each animated opacity group
+const bright = (x, y, r, cool, sp, i) => groups[i % 8].push(`<circle cx="${x}" cy="${y}" r="${(r * 5).toFixed(1)}" fill="url(#${cool ? 'hc' : 'hw'})" fill-opacity="0.55"/>${sp ? spikes(x, y, sp) : ''}<circle cx="${x}" cy="${y}" r="${r}" class="${cool ? 'bc' : 'bw'}"/>`)
 ;[[50, 262, 1.7, 1, 15], [312, 318, 1.9, 0, 17], [48, 398, 1.5, 1, 13], [309, 232, 1.6, 0, 12], [40, 330, 1.3, 1, 0], [320, 392, 1.3, 0, 0], [58, 214, 1.2, 1, 0],
   [300, 276, 1.2, 1, 0], [18, 112, 1.5, 0, 0], [326, 82, 1.4, 1, 0], [52, 528, 1.4, 1, 0], [310, 566, 1.5, 0, 0], [170, 40, 1.2, 1, 0], [196, 604, 1.2, 0, 0], [86, 60, 1.1, 1, 0], [262, 500, 1.1, 0, 0]]
   .forEach((b, i) => bright(b[0], b[1], b[2], b[3], b[4], i))

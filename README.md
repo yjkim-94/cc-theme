@@ -32,10 +32,10 @@ You were asked to install the Claude Code plugin `cc-theme` from https://github.
 
 **1. Find the Claude Code command.** Use the first of these that works and call it `CLAUDE` below:
 
-- `claude --version` succeeds: use `claude`.
-- Otherwise, in a desktop app session the environment variable `CLAUDE_CODE_EXECPATH` holds the full path of the app's own Claude Code binary. Use it, quoted, because the path contains spaces:
+- The environment variable `CLAUDE_CODE_EXECPATH` is set (it is in a desktop app session): it holds the full path of the Claude Code binary this session runs on, so its version is the one that matters. Use it, quoted, because the path contains spaces:
   - macOS / Linux: `"$CLAUDE_CODE_EXECPATH" --version`
   - Windows PowerShell: `& $env:CLAUDE_CODE_EXECPATH --version`
+- Otherwise `claude --version` succeeds: use `claude`.
 - Neither works: skip to "If you cannot run the command" below.
 
 **2. Check the version.** `CLAUDE --version` must print 2.1.323 or later. If it is older, tell the person to update the Claude desktop app, then stop.
@@ -54,7 +54,7 @@ For example `claude plugin install cc-theme --marketplace yjkim-94/cc-theme`, or
 ✔ Successfully installed plugin: cc-theme@cc-theme (scope: user)
 ```
 
-**5. Verify.** Run `CLAUDE plugin list` and check that `cc-theme@cc-theme` shows `Status: ✔ enabled`.
+**5. Verify.** Run `CLAUDE plugin list` and check that `cc-theme@cc-theme` shows `Status: ✔ enabled`. The list is long because it includes built-in plugins; look for the `cc-theme@cc-theme` block.
 
 **6. Tell the person what to do next.** You cannot apply a theme for them: `/cc-theme` is a slash command the person types. Say this, in their language:
 
