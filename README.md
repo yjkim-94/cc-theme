@@ -1,5 +1,7 @@
 # cc-theme
 
+![cc-theme: christmas, lab, aquarium, arcade and starry themes](docs/thumbnail.png)
+
 Animated themes for the Claude Code desktop app: colours, message bubbles and a moving background. Five themes, each with a light and a dark mode.
 
 | Theme | What you get |
